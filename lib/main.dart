@@ -473,6 +473,21 @@ class _CalculatorHomeState extends State<CalculatorHome> {
                           color: Color(0xFF145743),
                         ),
                       ),
+                      if (selected == 0) ...[
+                        const SizedBox(height: 8),
+                        Text(
+                          '${tr('Мешки по 20 кг:', 'Халтаҳои 20 кг:', '20 kg bags:')} ${(result! / 20).ceil()}',
+                          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: Color(0xFF145743)),
+                        ),
+                        Text(
+                          '${tr('Всего купить:', 'Ҳамагӣ харидан:', 'Total to buy:')} ${((result! / 20).ceil() * 20).toStringAsFixed(0)} кг',
+                          style: const TextStyle(color: Colors.black87),
+                        ),
+                        Text(
+                          '${tr('Остаток после работы (примерно):', 'Боқимонда баъди кор (тақрибан):', 'Approx. leftover:')} ${(((result! / 20).ceil() * 20) - result!).toStringAsFixed(1)} кг',
+                          style: const TextStyle(color: Colors.black87),
+                        ),
+                      ],
                       Text(
                         '${tr(selected == 3 ? 'Площадь пола:' : 'Площадь стен:', selected == 3 ? 'Масоҳати фарш:' : 'Масоҳати деворҳо:', selected == 3 ? 'Floor area:' : 'Wall area:')} ${calculatedArea!.toStringAsFixed(1)} м²',
                         style: const TextStyle(color: Colors.black87),
