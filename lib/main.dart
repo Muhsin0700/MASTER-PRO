@@ -129,7 +129,6 @@ class _CalculatorHomeState extends State<CalculatorHome> {
       setState(() { calculatedArea = area; result = boards.toDouble(); laminateWaste = boards * boardArea - area; });
       return;
     }
-    final h = double.tryParse(heightController.text.replaceAll(',', '.'));
     final coats = double.tryParse(coatsController.text.replaceAll(',', '.'));
     final norm = double.tryParse(normController.text.replaceAll(',', '.'));
     if (l == null ||
