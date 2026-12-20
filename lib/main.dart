@@ -43,6 +43,10 @@ class _CalculatorHomeState extends State<CalculatorHome> {
   final heightController = TextEditingController(text: '2.7');
   final coatsController = TextEditingController(text: '2');
   final normController = TextEditingController(text: '1.2');
+  final plankLengthController = TextEditingController(text: '1.2');
+  final plankWidthController = TextEditingController(text: '0.19');
+  int laminateLayout = 0;
+  double? laminateWaste;
   double? result;
   double? calculatedArea;
   bool loadingProjects = true;
@@ -61,6 +65,8 @@ class _CalculatorHomeState extends State<CalculatorHome> {
     heightController.dispose();
     coatsController.dispose();
     normController.dispose();
+    plankLengthController.dispose();
+    plankWidthController.dispose();
     super.dispose();
   }
 
@@ -100,13 +106,29 @@ class _CalculatorHomeState extends State<CalculatorHome> {
         tr('Шпаклёвка', 'Шпаклёвка', 'Wall putty'),
         tr('Краска', 'Ранг', 'Paint'),
         tr('Плиточный клей', 'Ширеши сафол', 'Tile adhesive'),
+        tr('Ламинат', 'Ламинат', 'Laminate'),
       ];
 
-  String get unit => selected == 1 ? 'л' : 'кг';
+  String get unit => selected == 1 ? 'л' : (selected == 3 ? 'шт.' : 'кг');
 
   void calculate() {
     final l = double.tryParse(lengthController.text.replaceAll(',', '.'));
     final w = double.tryParse(widthController.text.replaceAll(',', '.'));
+    final h = double.tryParse(heightController.text.replaceAll(',', '.'));
+    if (selected == 3) {
+      final plankL = double.tryParse(plankLengthController.text.replaceAll(',', '.'));
+      final plankW = double.tryParse(plankWidthController.text.replaceAll(',', '.'));
+      if (l == null || w == null || plankL == null || plankW == null || l <= 0 || w <= 0 || plankL <= 0 || plankW <= 0) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Введи размеры комнаты и доски больше нуля', 'Андозаҳоро аз сифр калон ворид кунед', 'Enter positive room and plank dimensions'))));
+        return;
+      }
+      final area = l * w;
+      final boardArea = plankL * plankW;
+      final wasteRate = laminateLayout == 0 ? 0.05 : (laminateLayout == 1 ? 0.07 : 0.10);
+      final boards = (area * (1 + wasteRate) / boardArea).ceil();
+      setState(() { calculatedArea = area; result = boards.toDouble(); laminateWaste = boards * boardArea - area; });
+      return;
+    }
     final h = double.tryParse(heightController.text.replaceAll(',', '.'));
     final coats = double.tryParse(coatsController.text.replaceAll(',', '.'));
     final norm = double.tryParse(normController.text.replaceAll(',', '.'));
@@ -150,6 +172,7 @@ class _CalculatorHomeState extends State<CalculatorHome> {
           : (selected == 2 ? '4.5' : '1.2');
       result = null;
       calculatedArea = null;
+      laminateWaste = null;
     });
   }
 
@@ -211,7 +234,9 @@ class _CalculatorHomeState extends State<CalculatorHome> {
       'quantity': result,
       'unit': unit,
       'rate': double.tryParse(normController.text.replaceAll(',', '.')) ?? 0,
-      'coats': selected == 2 ? 1 : (double.tryParse(coatsController.text.replaceAll(',', '.')) ?? 1),
+      'coats': selected == 2 || selected == 3 ? 1 : (double.tryParse(coatsController.text.replaceAll(',', '.')) ?? 1),
+      if (selected == 3) 'wasteM2': laminateWaste,
+      if (selected == 3) 'layout': laminateLayout,
       'date': DateTime.now().toIso8601String(),
       'purchased': false,
     };
@@ -355,6 +380,7 @@ class _CalculatorHomeState extends State<CalculatorHome> {
                       selected = i;
                       normController.text =
                           i == 1 ? '0.15' : (i == 2 ? '4.5' : '1.2');
+                      laminateWaste = null;
                       result = null;
                       calculatedArea = null;
                     }),
@@ -375,9 +401,20 @@ class _CalculatorHomeState extends State<CalculatorHome> {
                 ],
               ),
               const SizedBox(height: 10),
-              _field(heightController, tr('Высота стен, м', 'Баландии девор, м', 'Wall height, m')),
-              const SizedBox(height: 10),
-              if (selected == 2)
+              if (selected != 3) ...[
+                _field(heightController, tr('Высота стен, м', 'Баландии девор, м', 'Wall height, m')),
+                const SizedBox(height: 10),
+              ],
+              if (selected == 3) ...[
+                const SizedBox(height: 10),
+                Text(tr('Размер одной доски, м', 'Андозаи як тахта, м', 'One plank size, m'), style: const TextStyle(fontWeight: FontWeight.w600)),
+                const SizedBox(height: 8),
+                Row(children: [Expanded(child: _field(plankLengthController, tr('Длина доски', 'Дарозии тахта', 'Plank length'))), const SizedBox(width: 10), Expanded(child: _field(plankWidthController, tr('Ширина доски', 'Бари тахта', 'Plank width')))]),
+                const SizedBox(height: 10),
+                DropdownButtonFormField<int>(value: laminateLayout, decoration: InputDecoration(labelText: tr('Способ укладки', 'Тарзи гузоштан', 'Laying pattern')), items: [DropdownMenuItem(value: 0, child: Text(tr('Прямая — меньше отходов', 'Рост — партови камтар', 'Straight — less waste'))), DropdownMenuItem(value: 1, child: Text(tr('Со смещением 1/3', 'Бо ҷойивазкунии 1/3', '1/3 stagger'))), DropdownMenuItem(value: 2, child: Text(tr('Диагональная', 'Диагоналӣ', 'Diagonal')))], onChanged: (v) => setState(() { laminateLayout = v ?? 0; result = null; laminateWaste = null; })),
+                const SizedBox(height: 8),
+                Text(tr('Отход рассчитан ориентировочно по запасу 5%, 7% или 10%. Точный раскрой зависит от размеров комнаты и расположения дверей.', 'Партов тахминан бо захираи 5%, 7% ё 10% ҳисоб мешавад.', 'Waste is estimated using 5%, 7% or 10% allowance. Exact cuts depend on room shape and door positions.'), style: const TextStyle(color: Colors.black54, fontSize: 12)),
+              ] else if (selected == 2)
                 _field(normController, tr('Норма на 1 м²', 'Меъёр барои 1 м²', 'Rate per m²'))
               else
                 Row(
@@ -430,7 +467,7 @@ class _CalculatorHomeState extends State<CalculatorHome> {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        '${result!.toStringAsFixed(1)} $unit',
+                        selected == 3 ? '${result!.toStringAsFixed(0)} $unit' : '${result!.toStringAsFixed(1)} $unit',
                         style: const TextStyle(
                           fontSize: 32,
                           fontWeight: FontWeight.w800,
@@ -438,9 +475,10 @@ class _CalculatorHomeState extends State<CalculatorHome> {
                         ),
                       ),
                       Text(
-                        '${tr('Площадь стен:', 'Масоҳати деворҳо:', 'Wall area:')} ${calculatedArea!.toStringAsFixed(1)} м²',
+                        '${tr(selected == 3 ? 'Площадь пола:' : 'Площадь стен:', selected == 3 ? 'Масоҳати фарш:' : 'Масоҳати деворҳо:', selected == 3 ? 'Floor area:' : 'Wall area:')} ${calculatedArea!.toStringAsFixed(1)} м²',
                         style: const TextStyle(color: Colors.black87),
                       ),
+                      if (selected == 3 && laminateWaste != null) Text('${tr('Остаток по площади:', 'Боқимонда аз рӯи масоҳат:', 'Area surplus:')} ${laminateWaste!.toStringAsFixed(2)} м²'),
                       const SizedBox(height: 4),
                       Text(
                         tr('Добавь небольшой запас 5–10%.', '5–10% захира илова кунед.', 'Consider adding a 5–10% allowance.'),
