@@ -100,7 +100,6 @@ class _CalculatorHomeState extends State<CalculatorHome> {
         tr('Шпаклёвка', 'Шпаклёвка', 'Wall putty'),
         tr('Краска', 'Ранг', 'Paint'),
         tr('Плиточный клей', 'Ширеши сафол', 'Tile adhesive'),
-        tr('Штукатурка', 'Андова', 'Plaster'),
       ];
 
   String get unit => selected == 1 ? 'л' : 'кг';
@@ -133,9 +132,10 @@ class _CalculatorHomeState extends State<CalculatorHome> {
       return;
     }
     final area = 2 * (l + w) * h;
+    final passes = selected == 2 ? 1.0 : coats;
     setState(() {
       calculatedArea = area;
-      result = area * coats * norm;
+      result = area * passes * norm;
     });
   }
 
@@ -211,7 +211,7 @@ class _CalculatorHomeState extends State<CalculatorHome> {
       'quantity': result,
       'unit': unit,
       'rate': double.tryParse(normController.text.replaceAll(',', '.')) ?? 0,
-      'coats': double.tryParse(coatsController.text.replaceAll(',', '.')) ?? 1,
+      'coats': selected == 2 ? 1 : (double.tryParse(coatsController.text.replaceAll(',', '.')) ?? 1),
       'date': DateTime.now().toIso8601String(),
       'purchased': false,
     };
@@ -377,13 +377,16 @@ class _CalculatorHomeState extends State<CalculatorHome> {
               const SizedBox(height: 10),
               _field(heightController, tr('Высота стен, м', 'Баландии девор, м', 'Wall height, m')),
               const SizedBox(height: 10),
-              Row(
-                children: [
-                  Expanded(child: _field(coatsController, tr('Слои / проходы', 'Қабатҳо', 'Coats'))),
-                  const SizedBox(width: 10),
-                  Expanded(child: _field(normController, tr('Норма на 1 м²', 'Меъёр барои 1 м²', 'Rate per m²'))),
-                ],
-              ),
+              if (selected == 2)
+                _field(normController, tr('Норма на 1 м²', 'Меъёр барои 1 м²', 'Rate per m²'))
+              else
+                Row(
+                  children: [
+                    Expanded(child: _field(coatsController, tr('Слои / проходы', 'Қабатҳо', 'Coats'))),
+                    const SizedBox(width: 10),
+                    Expanded(child: _field(normController, tr('Норма на 1 м²', 'Меъёр барои 1 м²', 'Rate per m²'))),
+                  ],
+                ),
               const SizedBox(height: 8),
               Text(
                 tr(
