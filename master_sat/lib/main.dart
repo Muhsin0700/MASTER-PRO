@@ -176,7 +176,7 @@ class _HomePageState extends State<HomePage> {
             Row(children: [
               Expanded(child: _metricCard('АЗИМУТ', '${point!.azimuth.toStringAsFixed(1)}°', 'От севера по часовой стрелке', Icons.explore)),
               const SizedBox(width: 10),
-              Expanded(child: _metricCard('УГОЛ МЕСТА', '${point.elevation.toStringAsFixed(1)}°', 'Наклон антенны вверх', Icons.angles_outlined)),
+              Expanded(child: _metricCard('УГОЛ МЕСТА', '${point.elevation.toStringAsFixed(1)}°', 'Наклон антенны вверх', Icons.height)),
             ]),
             const SizedBox(height: 10),
             _metricCard('ВАШИ КООРДИНАТЫ', '${position!.latitude.toStringAsFixed(5)}, ${position!.longitude.toStringAsFixed(5)}', 'Точность GPS: примерно ${position!.accuracy.toStringAsFixed(0)} м', Icons.location_on_outlined),
