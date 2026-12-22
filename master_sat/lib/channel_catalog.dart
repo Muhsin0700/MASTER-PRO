@@ -21,12 +21,7 @@ const satChannels=<SatChannel>[
  SatChannel('TV Khatlon','Al Yah 1','52.5°E','11785','H','27500','3/4','SD','FTA','LyngSat','26.08.2026'),
  SatChannel('TV Badakhshon','Al Yah 1','52.5°E','11785','H','27500','3/4','SD','FTA','LyngSat','26.08.2026'),
  SatChannel('Sugd HD','Al Yah 1','52.5°E','11785','H','27500','3/4','HD','FTA','LyngSat','26.08.2026'),
- SatChannel('Тоҷикистон','NSS 12','57.0°E','11587','H','10750','3/4','HD','FTA','LyngSat','25.08.2026'),
- SatChannel('TV Safina','NSS 12','57.0°E','11587','H','10750','3/4','HD','FTA','LyngSat','25.08.2026'),
- SatChannel('TV Bahoriston','NSS 12','57.0°E','11587','H','10750','3/4','HD','FTA','LyngSat','25.08.2026'),
- SatChannel('Jahonnamo','NSS 12','57.0°E','11587','H','10750','3/4','HD','FTA','LyngSat','25.08.2026'),
- SatChannel('Varzish TV','NSS 12','57.0°E','11587','H','10750','3/4','HD','BISS','LyngSat','25.08.2026'),
- SatChannel('Sinamo TV','NSS 12','57.0°E','11587','H','10750','3/4','HD','FTA','LyngSat','25.08.2026'),
+ SatChannel('TV Dushanbe','NSS 12','57.0°E','11566','H','10750','3/4','Full HD','BISS','Официальный сайт ТВ Душанбе','22.12.2026'),
 ];
 
 class ChannelCatalogPage extends StatefulWidget {
@@ -69,7 +64,7 @@ class _ChannelCatalogPageState extends State<ChannelCatalogPage>{
    const SizedBox(height:10),
    FilledButton.icon(onPressed:picked.isEmpty?null:()=>share(satChannels.where((c)=>picked.contains(c.name+c.pos)).toList()),icon:const Icon(Icons.send),label:Text('Отправить клиенту (${picked.length})')),
    const SizedBox(height:10),
-   const Text('Важно: каталог пока содержит стартовые данные по таджикским пакетам. Перед настройкой сверяйте дату и покрытие луча; параметры каналов могут изменяться.',style:TextStyle(fontSize:12,color:Colors.black54)),
+   const Text('Важно: каталог пока содержит стартовые данные по таджикским пакетам; для NSS 12 использованы параметры с официальной страницы ТВ Душанбе. Перед настройкой сверяйте дату и покрытие луча; параметры каналов могут изменяться.',style:TextStyle(fontSize:12,color:Colors.black54)),
   ]));
  }
 }
