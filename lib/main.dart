@@ -134,16 +134,10 @@ class _CalculatorHomeState extends State<CalculatorHome> {
     }
     final coats = double.tryParse(coatsController.text.replaceAll(',', '.'));
     final norm = double.tryParse(normController.text.replaceAll(',', '.'));
-    if (l == null ||
-        w == null ||
-        h == null ||
-        coats == null ||
-        norm == null ||
-        l <= 0 ||
-        w <= 0 ||
-        h <= 0 ||
-        coats <= 0 ||
-        norm <= 0) {
+    if (l == null || w == null || norm == null ||
+        (surface == 0 && (h == null || h <= 0)) ||
+        (selected != 2 && (coats == null || coats <= 0)) ||
+        l <= 0 || w <= 0 || norm <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(tr(
@@ -155,13 +149,13 @@ class _CalculatorHomeState extends State<CalculatorHome> {
       );
       return;
     }
-    final openings = double.tryParse(openingsController.text.replaceAll(',', '.')) ?? 0;
-    if (openings < 0) {
+    final openings = surface == 0 ? double.tryParse(openingsController.text.replaceAll(',', '.')) : 0.0;
+    if (surface == 0 && (openings == null || openings < 0)) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Площадь проёмов не может быть отрицательной', 'Масоҳати кушодагӣ манфӣ буда наметавонад', 'Opening area cannot be negative'))));
       return;
     }
-    final grossArea = surface == 0 ? 2 * (l + w) * h : l * w;
-    final area = surface == 0 ? grossArea - openings : grossArea;
+    final grossArea = surface == 0 ? 2 * (l + w) * h! : l * w;
+    final area = surface == 0 ? grossArea - openings! : grossArea;
     if (area <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Проверь размеры и площадь окон/дверей', 'Андоза ва масоҳати дару тирезаҳоро санҷед', 'Check dimensions and door/window area'))));
       return;
@@ -179,6 +173,7 @@ class _CalculatorHomeState extends State<CalculatorHome> {
       widthController.clear();
       heightController.text = '2.7';
       coatsController.text = '2';
+      openingsController.text = '0';
       normController.text = selected == 1
           ? '0.15'
           : (selected == 2 ? '4.5' : '1.2');
@@ -511,7 +506,7 @@ class _CalculatorHomeState extends State<CalculatorHome> {
                         Text('${tr('Остаток после работы (примерно):', 'Боқимонда баъди кор (тақрибан):', 'Approx. leftover:')} ${(((result! / (selected == 0 ? 20 : 25)).ceil() * (selected == 0 ? 20 : 25)) - result!).toStringAsFixed(1)} кг', style: const TextStyle(color: Colors.black87)),
                       ],
                       Text(
-                        '${tr(selected == 3 ? 'Площадь пола:' : 'Площадь стен:', selected == 3 ? 'Масоҳати фарш:' : 'Масоҳати деворҳо:', selected == 3 ? 'Floor area:' : 'Wall area:')} ${calculatedArea!.toStringAsFixed(1)} м²',
+                        '${tr(selected == 3 || surface == 1 ? 'Площадь пола:' : (surface == 2 ? 'Площадь потолка:' : 'Площадь стен:'), selected == 3 || surface == 1 ? 'Масоҳати фарш:' : (surface == 2 ? 'Масоҳати шифт:' : 'Масоҳати деворҳо:'), selected == 3 || surface == 1 ? 'Floor area:' : (surface == 2 ? 'Ceiling area:' : 'Wall area:'))} ${calculatedArea!.toStringAsFixed(1)} м²',
                         style: const TextStyle(color: Colors.black87),
                       ),
                       if (selected == 3 && laminateWaste != null) ...[
