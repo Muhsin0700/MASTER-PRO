@@ -46,7 +46,7 @@ class _ChannelCatalogPageState extends State<ChannelCatalogPage>{
   final list=satChannels.where((c)=>(sat=='Все спутники'||c.sat==sat)&&(!fta||c.access=='FTA')&&(!starOnly||stars.contains(c.name+c.pos))&&(query.isEmpty||('${c.name} ${c.sat} ${c.pos} ${c.freq}').toLowerCase().contains(query))).toList();
   final groups=<String,List<SatChannel>>{};
   for(final c in list){groups.putIfAbsent('${c.sat} • ${c.pos} / ${c.tp}',()=>[]).add(c);}
-  final satOptions=['Все спутники',...{for(final c in satChannels)c.sat}];
+  final satOptions=['Все спутники','Türksat 42°E','Express 80°E',...{for(final c in satChannels)c.sat}];
   return Scaffold(appBar:AppBar(title:const Text('Каналы и частоты'),actions:[
    IconButton(tooltip:'Поделиться списком',onPressed:()=>share(list),icon:const Icon(Icons.share)),
    IconButton(tooltip:'Избранное',onPressed:()=>setState(()=>starOnly=!starOnly),icon:Icon(starOnly?Icons.star:Icons.star_border)),
@@ -55,7 +55,8 @@ class _ChannelCatalogPageState extends State<ChannelCatalogPage>{
    const SizedBox(height:10),
    DropdownButtonFormField<String>(value:sat,decoration:const InputDecoration(labelText:'Спутник',filled:true,border:OutlineInputBorder()),items:satOptions.map((s)=>DropdownMenuItem(value:s,child:Text(s))).toList(),onChanged:(v)=>setState(()=>sat=v??sat)),
    SwitchListTile(contentPadding:EdgeInsets.zero,title:const Text('Только открытые каналы (FTA)'),value:fta,onChanged:(v)=>setState(()=>fta=v)),
-   const Card(child:ListTile(leading:Icon(Icons.update),title:Text('Дата данных источника'),subtitle:Text('Al Yah 1: 26.08.2026 • NSS 12: 25.08.2026\nИсточник: LyngSat. Онлайн-обновление будет добавлено отдельно.'))),
+   if(sat=='Türksat 42°E'||sat=='Express 80°E') Card(child:ListTile(leading:const Icon(Icons.info_outline),title:Text('$sat — список ожидает проверки'),subtitle:const Text('Пришли фото транспондеров и каналов с ресивера. Добавим только подтверждённые частоты и каналы.'))),
+   const Card(child:ListTile(leading:Icon(Icons.update),title:Text('Дата данных источника'),subtitle:Text('В записях каталога: Al Yah 1 — 26.08.2026; NSS 12 — 22.12.2026. Это даты записей, не гарантия актуальности. Онлайн-обновление ещё не подключено.'))),
    Row(children:[Expanded(child:Text('Найдено: ${list.length}',style:const TextStyle(fontWeight:FontWeight.bold))),TextButton(onPressed:()=>setState(()=>picked.addAll(list.map((c)=>c.name+c.pos))),child:const Text('Выбрать все'))]),
    if(groups.isEmpty) const Padding(padding:EdgeInsets.all(24),child:Text('Каналы не найдены.',textAlign:TextAlign.center)),
    ...groups.entries.map((e)=>Card(child:ExpansionTile(initiallyExpanded:true,title:Text(e.key,style:const TextStyle(fontSize:13,fontWeight:FontWeight.bold)),subtitle:Text('Каналов: ${e.value.length}'),trailing:IconButton(icon:const Icon(Icons.share),onPressed:()=>share(e.value)),children:e.value.map((c){
@@ -64,7 +65,7 @@ class _ChannelCatalogPageState extends State<ChannelCatalogPage>{
    const SizedBox(height:10),
    FilledButton.icon(onPressed:picked.isEmpty?null:()=>share(satChannels.where((c)=>picked.contains(c.name+c.pos)).toList()),icon:const Icon(Icons.send),label:Text('Отправить клиенту (${picked.length})')),
    const SizedBox(height:10),
-   const Text('Важно: каталог пока содержит стартовые данные по таджикским пакетам; для NSS 12 использованы параметры с официальной страницы ТВ Душанбе. Перед настройкой сверяйте дату и покрытие луча; параметры каналов могут изменяться.',style:TextStyle(fontSize:12,color:Colors.black54)),
+   const Text('Важно: каталог пока не является полной или автоматически обновляемой базой. Записи Al Yah 1 и NSS 12 предварительные и требуют проверки на ресивере. Для Türksat 42°E и Express 80°E частоты добавим после получения твоих фотографий. Параметры каналов могут изменяться.',style:TextStyle(fontSize:12,color:Colors.black54)),
   ]));
  }
 }
