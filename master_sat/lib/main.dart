@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_compass/flutter_compass.dart';
 import 'package:geolocator/geolocator.dart';
+import 'channel_catalog.dart';
 
 void main() => runApp(const MasterSatApp());
 
@@ -220,7 +221,7 @@ class _HomePageState extends State<HomePage> {
           const Text('Следующие инструменты', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
           const SizedBox(height: 8),
           _featureTile(Icons.view_in_ar, 'Камера и наведение на небе', 'Дополненная реальность — следующий этап', false),
-          _featureTile(Icons.list_alt, 'Частоты и список каналов', 'Каталог транспондеров для каждого спутника', false),
+          _featureTile(Icons.list_alt, 'Частоты и список каналов', 'Поиск, группировка по частотам и отправка клиенту', true, onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ChannelCatalogPage()))),
           _featureTile(Icons.tune, 'Настройка конвертера LNB', 'Расчёт поворота конвертера — следующий этап', false),
           const SizedBox(height: 14),
           const Text('Важно: телефон рассчитывает направление и углы, но не принимает спутниковый сигнал. Для точного поиска максимального качества сигнала нужен спутниковый измеритель или совместимый ресивер. Компас может требовать калибровки и вдали от металла.', style: TextStyle(color: Colors.black54, fontSize: 12)),
@@ -254,8 +255,9 @@ class _HomePageState extends State<HomePage> {
     ])),
   );
 
-  Widget _featureTile(IconData icon, String title, String subtitle, bool active) => Card(
+  Widget _featureTile(IconData icon, String title, String subtitle, bool active, {VoidCallback? onTap}) => Card(
     child: ListTile(
+      onTap: onTap,
       leading: CircleAvatar(backgroundColor: const Color(0xFFE2F1ED), child: Icon(icon, color: const Color(0xFF087A69))),
       title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
       subtitle: Text(subtitle),
