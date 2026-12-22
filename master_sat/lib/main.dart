@@ -35,11 +35,13 @@ class Satellite {
 }
 
 const satellites = <Satellite>[
-  Satellite('Eutelsat 36E', '36.0°E', 36.0, note: 'Часто используется для DTH-вещания в регионе.'),
-  Satellite('Türksat 42E', '42.0°E', 42.0),
-  Satellite('Hotbird 13E', '13.0°E', 13.0),
+  Satellite('Türksat', '42.0°E', 42.0, note: 'Позиция пользователя — частоты будут добавлены после проверки.'),
+  Satellite('Al Yah 1', '52.5°E', 52.5, note: 'Позиция пользователя — частоты будут добавлены после проверки.'),
+  Satellite('Express 80', '80.0°E', 80.0, note: 'Позиция пользователя — частоты будут добавлены после проверки.'),
+  Satellite('NSS 12', '57.0°E', 57.0),
+  Satellite('Eutelsat 36E', '36.0°E', 36.0),
+  Satellite('Hotbird', '13.0°E', 13.0),
   Satellite('Astra 4A', '4.8°E', 4.8),
-  Satellite('Express-AM6', '53.0°E', 53.0),
   Satellite('ABS-2', '75.0°E', 75.0),
   Satellite('Yamal 401', '90.0°E', 90.0),
 ];
@@ -48,6 +50,14 @@ class PointingResult {
   const PointingResult(this.azimuth, this.elevation);
   final double azimuth;
   final double elevation;
+}
+
+double calculateLnbSkew(double latitude, double longitude, double satelliteLongitude) {
+  // Геометрический угол поворота поляризации; знак зависит от того, с какой стороны смотреть на конвертер.
+  final lat = latitude * math.pi / 180;
+  final delta = (satelliteLongitude - longitude) * math.pi / 180;
+  if (lat.abs() < 0.000001) return 0;
+  return math.atan2(math.sin(delta), math.tan(lat)) * 180 / math.pi;
 }
 
 PointingResult calculatePointing(double latitude, double longitude, double satelliteLongitude) {
@@ -133,6 +143,9 @@ class _HomePageState extends State<HomePage> {
     final difference = point == null || heading == null
         ? null
         : ((point.azimuth - heading! + 540) % 360) - 180;
+    final lnbSkew = position == null
+        ? null
+        : calculateLnbSkew(position!.latitude, position!.longitude, selectedSatellite.longitude);
 
     return Scaffold(
       appBar: AppBar(
@@ -180,6 +193,8 @@ class _HomePageState extends State<HomePage> {
               Expanded(child: _metricCard('УГОЛ МЕСТА', '${point.elevation.toStringAsFixed(1)}°', 'Наклон антенны вверх', Icons.height)),
             ]),
             const SizedBox(height: 10),
+            _metricCard('ПОВОРОТ LNB', '${lnbSkew!.abs().toStringAsFixed(1)}° ${lnbSkew >= 0 ? '(по часовой* )' : '(против часовой* )'}', 'Начальный расчёт угла поляризации. Направление зависит от стороны обзора конвертера.', Icons.tune),
+            const SizedBox(height: 10),
             _metricCard('ВАШИ КООРДИНАТЫ', '${position!.latitude.toStringAsFixed(5)}, ${position!.longitude.toStringAsFixed(5)}', 'Точность GPS: примерно ${position!.accuracy.toStringAsFixed(0)} м', Icons.location_on_outlined),
             const SizedBox(height: 16),
             Container(
@@ -218,11 +233,11 @@ class _HomePageState extends State<HomePage> {
             ),
           ],
           const SizedBox(height: 18),
-          const Text('Следующие инструменты', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
+          const Text('Дополнительные инструменты', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
           const SizedBox(height: 8),
-          _featureTile(Icons.view_in_ar, 'Камера и наведение на небе', 'Дополненная реальность — следующий этап', false),
+          _featureTile(Icons.view_in_ar, 'Камера и наведение на небе', 'AR-наведение добавим отдельным этапом после проверки компаса', false),
           _featureTile(Icons.list_alt, 'Частоты и список каналов', 'Поиск, группировка по частотам и отправка клиенту', true, onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ChannelCatalogPage()))),
-          _featureTile(Icons.tune, 'Настройка конвертера LNB', 'Расчёт поворота конвертера — следующий этап', false),
+          _featureTile(Icons.tune, 'Настройка конвертера LNB', 'Угол поворота уже рассчитывается выше', false),
           const SizedBox(height: 14),
           const Text('Важно: телефон рассчитывает направление и углы, но не принимает спутниковый сигнал. Для точного поиска максимального качества сигнала нужен спутниковый измеритель или совместимый ресивер. Компас может требовать калибровки и вдали от металла.', style: TextStyle(color: Colors.black54, fontSize: 12)),
           const SizedBox(height: 16),
