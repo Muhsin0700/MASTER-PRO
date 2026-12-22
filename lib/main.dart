@@ -163,7 +163,7 @@ class _CalculatorHomeState extends State<CalculatorHome> {
     final passes = selected == 2 ? 1.0 : (coats ?? 1.0);
     setState(() {
       calculatedArea = area;
-      result = area * passes * (norm ?? 1.0);
+      result = area * passes * norm;
     });
   }
 
