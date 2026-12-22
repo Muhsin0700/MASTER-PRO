@@ -3,6 +3,12 @@ name: MASTER-PRO Flutter Check
 on:
   push:
     branches: [main]
+    paths:
+      - 'lib/**'
+      - 'test/**'
+      - 'pubspec.yaml'
+      - 'analysis_options.yaml'
+      - '.github/workflows/flutter-check.yml'
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -35,8 +41,11 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
-      - name: Check Dart code
-        run: flutter analyze --no-fatal-infos
+      - name: Analyze MASTER-PRO Dart code
+        run: flutter analyze lib test --no-fatal-infos
+
+      - name: Run MASTER-PRO tests
+        run: flutter test
 
       - name: Build release APK
         run: flutter build apk --release
