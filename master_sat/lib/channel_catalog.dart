@@ -1,0 +1,75 @@
+import 'package:flutter/material.dart';
+import 'package:share_plus/share_plus.dart';
+
+class SatChannel {
+ const SatChannel(this.name,this.sat,this.pos,this.freq,this.pol,this.sr,this.fec,this.quality,this.access,this.source,this.date);
+ final String name,sat,pos,freq,pol,sr,fec,quality,access,source,date;
+ String get tp => '$freq $pol • $sr • $fec';
+ String get line => '$name — $sat $pos | $tp | DVB-S2/8PSK | $quality | $access';
+}
+
+// Стартовые записи: сверены по открытым каталогам. Даты источников сохраняются отдельно.
+const satChannels=<SatChannel>[
+ SatChannel('Тоҷикистон','Al Yah 1','52.5°E','11785','H','27500','3/4','HD','FTA','LyngSat','26.08.2026'),
+ SatChannel('TV Safina','Al Yah 1','52.5°E','11785','H','27500','3/4','HD','FTA','LyngSat','26.08.2026'),
+ SatChannel('TV Bahoriston','Al Yah 1','52.5°E','11785','H','27500','3/4','HD','FTA','LyngSat','26.08.2026'),
+ SatChannel('Jahonnamo','Al Yah 1','52.5°E','11785','H','27500','3/4','HD','FTA','LyngSat','26.08.2026'),
+ SatChannel('Varzish TV','Al Yah 1','52.5°E','11785','H','27500','3/4','HD','BISS','LyngSat','26.08.2026'),
+ SatChannel('Sinamo TV','Al Yah 1','52.5°E','11785','H','27500','3/4','HD','FTA','LyngSat','26.08.2026'),
+ SatChannel('TV Dushanbe','Al Yah 1','52.5°E','11785','H','27500','3/4','HD','BISS','LyngSat','26.08.2026'),
+ SatChannel('Футбол','Al Yah 1','52.5°E','11785','H','27500','3/4','HD','BISS','LyngSat','26.08.2026'),
+ SatChannel('TV Khatlon','Al Yah 1','52.5°E','11785','H','27500','3/4','SD','FTA','LyngSat','26.08.2026'),
+ SatChannel('TV Badakhshon','Al Yah 1','52.5°E','11785','H','27500','3/4','SD','FTA','LyngSat','26.08.2026'),
+ SatChannel('Sugd HD','Al Yah 1','52.5°E','11785','H','27500','3/4','HD','FTA','LyngSat','26.08.2026'),
+ SatChannel('Тоҷикистон','NSS 12','57.0°E','11587','H','10750','3/4','HD','FTA','LyngSat','25.08.2026'),
+ SatChannel('TV Safina','NSS 12','57.0°E','11587','H','10750','3/4','HD','FTA','LyngSat','25.08.2026'),
+ SatChannel('TV Bahoriston','NSS 12','57.0°E','11587','H','10750','3/4','HD','FTA','LyngSat','25.08.2026'),
+ SatChannel('Jahonnamo','NSS 12','57.0°E','11587','H','10750','3/4','HD','FTA','LyngSat','25.08.2026'),
+ SatChannel('Varzish TV','NSS 12','57.0°E','11587','H','10750','3/4','HD','BISS','LyngSat','25.08.2026'),
+ SatChannel('Sinamo TV','NSS 12','57.0°E','11587','H','10750','3/4','HD','FTA','LyngSat','25.08.2026'),
+];
+
+class ChannelCatalogPage extends StatefulWidget {
+ const ChannelCatalogPage({super.key});
+ @override State<ChannelCatalogPage> createState()=>_ChannelCatalogPageState();
+}
+class _ChannelCatalogPageState extends State<ChannelCatalogPage>{
+ final search=TextEditingController();
+ String sat='Все спутники';
+ bool fta=false,starOnly=false;
+ final stars=<String>{},picked=<String>{};
+ @override void dispose(){search.dispose();super.dispose();}
+ Future<void> share(List<SatChannel> list) async {
+  if(list.isEmpty)return;
+  final text=StringBuffer('MASTER SAT — список каналов\nКаналов: ${list.length}\n\n');
+  for(final c in list){text.writeln(c.line);}
+  text.write('\nПараметры могут меняться. Перед настройкой проверьте актуальность.');
+  await Share.share(text.toString(),subject:'Список каналов MASTER SAT');
+ }
+ @override Widget build(BuildContext context){
+  final query=search.text.toLowerCase().trim();
+  final list=satChannels.where((c)=>(sat=='Все спутники'||c.sat==sat)&&(!fta||c.access=='FTA')&&(!starOnly||stars.contains(c.name+c.pos))&&(query.isEmpty||('${c.name} ${c.sat} ${c.pos} ${c.freq}').toLowerCase().contains(query))).toList();
+  final groups=<String,List<SatChannel>>{};
+  for(final c in list){groups.putIfAbsent('${c.sat} • ${c.pos} / ${c.tp}',()=>[]).add(c);}
+  final satOptions=['Все спутники',...{for(final c in satChannels)c.sat}];
+  return Scaffold(appBar:AppBar(title:const Text('Каналы и частоты'),actions:[
+   IconButton(tooltip:'Поделиться списком',onPressed:()=>share(list),icon:const Icon(Icons.share)),
+   IconButton(tooltip:'Избранное',onPressed:()=>setState(()=>starOnly=!starOnly),icon:Icon(starOnly?Icons.star:Icons.star_border)),
+  ]),body:ListView(padding:const EdgeInsets.all(14),children:[
+   TextField(controller:search,onChanged:(_)=>setState((){}),decoration:InputDecoration(hintText:'Поиск: футбол, новости, название или частота',prefixIcon:const Icon(Icons.search),suffixIcon:IconButton(onPressed:(){search.clear();setState((){});},icon:const Icon(Icons.clear)),filled:true,fillColor:Colors.white,border:const OutlineInputBorder())),
+   const SizedBox(height:10),
+   DropdownButtonFormField<String>(value:sat,decoration:const InputDecoration(labelText:'Спутник',filled:true,border:OutlineInputBorder()),items:satOptions.map((s)=>DropdownMenuItem(value:s,child:Text(s))).toList(),onChanged:(v)=>setState(()=>sat=v??sat)),
+   SwitchListTile(contentPadding:EdgeInsets.zero,title:const Text('Только открытые каналы (FTA)'),value:fta,onChanged:(v)=>setState(()=>fta=v)),
+   const Card(child:ListTile(leading:Icon(Icons.update),title:Text('Дата данных источника'),subtitle:Text('Al Yah 1: 26.08.2026 • NSS 12: 25.08.2026\nИсточник: LyngSat. Онлайн-обновление будет добавлено отдельно.'))),
+   Row(children:[Expanded(child:Text('Найдено: ${list.length}',style:const TextStyle(fontWeight:FontWeight.bold))),TextButton(onPressed:()=>setState(()=>picked.addAll(list.map((c)=>c.name+c.pos))),child:const Text('Выбрать все'))]),
+   if(groups.isEmpty) const Padding(padding:EdgeInsets.all(24),child:Text('Каналы не найдены.',textAlign:TextAlign.center)),
+   ...groups.entries.map((e)=>Card(child:ExpansionTile(initiallyExpanded:true,title:Text(e.key,style:const TextStyle(fontSize:13,fontWeight:FontWeight.bold)),subtitle:Text('Каналов: ${e.value.length}'),trailing:IconButton(icon:const Icon(Icons.share),onPressed:()=>share(e.value)),children:e.value.map((c){
+    final id=c.name+c.pos; return CheckboxListTile(value:picked.contains(id),onChanged:(v)=>setState(()=>v==true?picked.add(id):picked.remove(id)),title:Text(c.name),subtitle:Text('${c.quality} • ${c.access} • ${c.source} • ${c.date}'),secondary:IconButton(icon:Icon(stars.contains(id)?Icons.star:Icons.star_border,color:stars.contains(id)?Colors.amber:null),onPressed:()=>setState(()=>stars.contains(id)?stars.remove(id):stars.add(id))),controlAffinity:ListTileControlAffinity.leading);
+   }).toList()))),
+   const SizedBox(height:10),
+   FilledButton.icon(onPressed:picked.isEmpty?null:()=>share(satChannels.where((c)=>picked.contains(c.name+c.pos)).toList()),icon:const Icon(Icons.send),label:Text('Отправить клиенту (${picked.length})')),
+   const SizedBox(height:10),
+   const Text('Важно: каталог пока содержит стартовые данные по таджикским пакетам. Перед настройкой сверяйте дату и покрытие луча; параметры каналов могут изменяться.',style:TextStyle(fontSize:12,color:Colors.black54)),
+  ]));
+ }
+}
