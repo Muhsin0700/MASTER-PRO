@@ -193,7 +193,7 @@ class _HomePageState extends State<HomePage> {
               Expanded(child: _metricCard('УГОЛ МЕСТА', '${point.elevation.toStringAsFixed(1)}°', 'Наклон антенны вверх', Icons.height)),
             ]),
             const SizedBox(height: 10),
-            _metricCard('ПОВОРОТ LNB', '${lnbSkew!.abs().toStringAsFixed(1)}° ${lnbSkew >= 0 ? '(по часовой* )' : '(против часовой* )'}', 'Начальный расчёт угла поляризации. Направление зависит от стороны обзора конвертера.', Icons.tune),
+            _metricCard('ПОВОРОТ LNB', '${lnbSkew!.toStringAsFixed(1)}°', 'Начальный расчёт угла поляризации. Направление зависит от стороны обзора конвертера.', Icons.tune),
             const SizedBox(height: 10),
             _metricCard('ВАШИ КООРДИНАТЫ', '${position!.latitude.toStringAsFixed(5)}, ${position!.longitude.toStringAsFixed(5)}', 'Точность GPS: примерно ${position!.accuracy.toStringAsFixed(0)} м', Icons.location_on_outlined),
             const SizedBox(height: 16),
