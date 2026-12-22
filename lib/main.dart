@@ -151,7 +151,7 @@ class _CalculatorHomeState extends State<CalculatorHome> {
     }
     final openings = surface == 0 ? double.tryParse(openingsController.text.replaceAll(',', '.')) : 0.0;
     if (surface == 0 && (openings == null || openings < 0)) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Площадь проёмов не может быть отрицательной', 'Масоҳати кушодагӣ манфӣ буда наметавонад', 'Opening area cannot be negative'))));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Проверь площадь окон и дверей — введи число от нуля', 'Масоҳати кушодагӣ манфӣ буда наметавонад', 'Opening area cannot be negative'))));
       return;
     }
     final grossArea = surface == 0 ? 2 * (l + w) * h! : l * w;
@@ -160,7 +160,7 @@ class _CalculatorHomeState extends State<CalculatorHome> {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Проверь размеры и площадь окон/дверей', 'Андоза ва масоҳати дару тирезаҳоро санҷед', 'Check dimensions and door/window area'))));
       return;
     }
-    final passes = selected == 2 ? 1.0 : coats;
+    final passes = selected == 2 ? 1.0 : (coats ?? 1.0);
     setState(() {
       calculatedArea = area;
       result = area * passes * norm;
