@@ -14,9 +14,9 @@ const satChannels=<SatChannel>[
  SatChannel('TV Safina','Al Yah 1','52.5°E','11785','H','27500','3/4','HD','FTA','LyngSat','26.08.2026'),
  SatChannel('TV Bahoriston','Al Yah 1','52.5°E','11785','H','27500','3/4','HD','FTA','LyngSat','26.08.2026'),
  SatChannel('Jahonnamo','Al Yah 1','52.5°E','11785','H','27500','3/4','HD','FTA','LyngSat','26.08.2026'),
- SatChannel('Varzish TV','Al Yah 1','52.5°E','11785','H','27500','3/4','HD','BISS','Satellite listings + current community report','23.12.2026','03 A0 1B BE 20 C1 6D 4E'),
+ SatChannel('Varzish TV','Al Yah 1','52.5°E','11785','H','27500','3/4','HD','BISS','Satellite listings + current community report','23.12.2026'),
  SatChannel('Sinamo TV','Al Yah 1','52.5°E','11785','H','27500','3/4','HD','FTA','LyngSat','26.08.2026'),
- SatChannel('Футбол','Al Yah 1','52.5°E','11785','H','27500','3/4','HD','BISS','Satellite listings + current community report','23.12.2026','12 34 00 46 AB CD 00 78'),
+ SatChannel('Футбол','Al Yah 1','52.5°E','11785','H','27500','3/4','HD','BISS','Satellite listings + current community report','23.12.2026'),
  SatChannel('TV Khatlon','Al Yah 1','52.5°E','11785','H','27500','3/4','SD','FTA','LyngSat','26.08.2026'),
  SatChannel('TV Badakhshon','Al Yah 1','52.5°E','11785','H','27500','3/4','SD','FTA','LyngSat','26.08.2026'),
  SatChannel('Sugd HD','Al Yah 1','52.5°E','11785','H','27500','3/4','HD','FTA','LyngSat','26.08.2026'),
@@ -25,7 +25,7 @@ const satChannels=<SatChannel>[
  SatChannel('Ilm Va Tabiat','Al Yah 1','52.5°E','—','—','—','—','Уточняется','Уточняется','Ожидает проверки на ресивере','23.12.2026'),
  SatChannel('TMT Shahnavoz','Al Yah 1','52.5°E','—','—','—','—','Уточняется','Уточняется','Ожидает проверки на ресивере','23.12.2026'),
  SatChannel('TV Dushanbe','NSS 12','57.0°E','11566','H','10750','3/4','Full HD','BISS','Официальный сайт ТВ Душанбе','22.12.2026'),
-];;
+];
 
 class ChannelCatalogPage extends StatefulWidget {
  const ChannelCatalogPage({super.key});
