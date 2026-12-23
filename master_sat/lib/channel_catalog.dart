@@ -22,6 +22,9 @@ const satChannels=<SatChannel>[
  SatChannel('TV Khatlon','Al Yah 1','52.5°E','11785','H','27500','3/4','SD','FTA','LyngSat','26.08.2026'),
  SatChannel('TV Badakhshon','Al Yah 1','52.5°E','11785','H','27500','3/4','SD','FTA','LyngSat','26.08.2026'),
  SatChannel('Sugd HD','Al Yah 1','52.5°E','11785','H','27500','3/4','HD','FTA','LyngSat','26.08.2026'),
+ SatChannel('Шахнавоз','Al Yah 1','52.5°E','11785','H','27500','3/4','—','Проверить','Добавлено по сообщению пользователя; параметры требуют проверки','23.12.2026'),
+ SatChannel('ТВ Кулоб','Al Yah 1','52.5°E','11785','H','27500','3/4','—','Проверить','Добавлено по сообщению пользователя; параметры требуют проверки','23.12.2026'),
+ SatChannel('ТВ Сайёхи','Al Yah 1','52.5°E','11785','H','27500','3/4','—','Проверить','Добавлено по сообщению пользователя; параметры требуют проверки','23.12.2026'),
  SatChannel('TV Dushanbe','NSS 12','57.0°E','11566','H','10750','3/4','Full HD','BISS','Официальный сайт ТВ Душанбе','22.12.2026'),
 ];
 
@@ -48,7 +51,7 @@ class _ChannelCatalogPageState extends State<ChannelCatalogPage>{
   final groups=<String,List<SatChannel>>{};
   for(final c in list){groups.putIfAbsent('${c.sat} • ${c.pos} / ${c.tp}',()=>[]).add(c);}
   final satOptions=['Все спутники','Türksat 42°E','Express 80°E',...{for(final c in satChannels)c.sat}];
-  return Scaffold(appBar:AppBar(title:const Text('Каналы и частоты'),actions:[
+  return Scaffold(appBar:AppBar(title:const Text('Каналы и частоты', style: TextStyle(color: Color(0xFFFFB547), fontWeight: FontWeight.bold)),actions:[
    IconButton(tooltip:'Поделиться списком',onPressed:()=>share(list),icon:const Icon(Icons.share)),
    IconButton(tooltip:'Избранное',onPressed:()=>setState(()=>starOnly=!starOnly),icon:Icon(starOnly?Icons.star:Icons.star_border)),
   ]),body:ListView(padding:const EdgeInsets.all(14),children:[
@@ -61,7 +64,7 @@ class _ChannelCatalogPageState extends State<ChannelCatalogPage>{
    Row(children:[Expanded(child:Text('Найдено: ${list.length}',style:const TextStyle(fontWeight:FontWeight.bold))),TextButton(onPressed:()=>setState(()=>picked.addAll(list.map((c)=>c.name+c.pos))),child:const Text('Выбрать все'))]),
    if(groups.isEmpty) const Padding(padding:EdgeInsets.all(24),child:Text('Каналы не найдены.',textAlign:TextAlign.center)),
    ...groups.entries.map((e)=>Card(child:ExpansionTile(initiallyExpanded:true,title:Text(e.key,style:const TextStyle(fontSize:13,fontWeight:FontWeight.bold)),subtitle:Text('Каналов: ${e.value.length}'),trailing:IconButton(icon:const Icon(Icons.share),onPressed:()=>share(e.value)),children:e.value.map((c){
-    final id=c.name+c.pos; return CheckboxListTile(value:picked.contains(id),onChanged:(v)=>setState(()=>v==true?picked.add(id):picked.remove(id)),title:Text(c.name),subtitle:Text('${c.quality} • ${c.access} • ${c.source} • ${c.date}'),secondary:IconButton(icon:Icon(stars.contains(id)?Icons.star:Icons.star_border,color:stars.contains(id)?Colors.amber:null),onPressed:()=>setState(()=>stars.contains(id)?stars.remove(id):stars.add(id))),controlAffinity:ListTileControlAffinity.leading);
+    final id=c.name+c.pos; return CheckboxListTile(value:picked.contains(id),onChanged:(v)=>setState(()=>v==true?picked.add(id):picked.remove(id)),title:Text(c.name,style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w600)),subtitle:Text('${c.quality} • ${c.access} • ${c.source} • ${c.date}'),secondary:IconButton(icon:Icon(stars.contains(id)?Icons.star:Icons.star_border,color:stars.contains(id)?Colors.amber:null),onPressed:()=>setState(()=>stars.contains(id)?stars.remove(id):stars.add(id))),controlAffinity:ListTileControlAffinity.leading);
    }).toList()))),
    const SizedBox(height:10),
    FilledButton.icon(onPressed:picked.isEmpty?null:()=>share(satChannels.where((c)=>picked.contains(c.name+c.pos)).toList()),icon:const Icon(Icons.send),label:Text('Отправить клиенту (${picked.length})')),
