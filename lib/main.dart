@@ -115,7 +115,7 @@ class _CalculatorHomeState extends State<CalculatorHome> {
   String get unit => selected == 1 ? 'л' : (selected == 3 ? 'шт.' : 'кг');
 
 
-  double _laminateWasteRate(int layout) => const [0.05, 0.07, 0.07, 0.08, 0.10, 0.12][layout.clamp(0, 5)];
+  double _laminateWasteRate(int layout) => const [0.05, 0.07, 0.07, 0.08, 0.10, 0.12][layout.clamp(0, 5).toInt()];
 
   String _laminateLayoutName(int layout) {
     switch (layout) {
