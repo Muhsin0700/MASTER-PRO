@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 
 class SatChannel {
- const SatChannel(this.name,this.sat,this.pos,this.freq,this.pol,this.sr,this.fec,this.quality,this.access,this.source,this.date);
- final String name,sat,pos,freq,pol,sr,fec,quality,access,source,date;
+ const SatChannel(this.name,this.sat,this.pos,this.freq,this.pol,this.sr,this.fec,this.quality,this.access,this.source,this.date,[this.bissKey='']);
+ final String name,sat,pos,freq,pol,sr,fec,quality,access,source,date,bissKey;
  String get tp => '$freq $pol • $sr • $fec';
- String get line => '$name — $sat $pos | $tp | DVB-S2/8PSK | $quality | $access';
+ String get line => '$name — $sat $pos | $tp | DVB-S2/8PSK | $quality | $access${access=='BISS'?' | BISS: ${bissKey.isEmpty?'ключ не добавлен':bissKey}':''}';
 }
 
 // Стартовые записи каталога. Для новых каналов на 52.5°E частоты не указаны до проверки на ресивере.
@@ -63,7 +63,7 @@ class _ChannelCatalogPageState extends State<ChannelCatalogPage>{
    Row(children:[Expanded(child:Text('Найдено: ${list.length}',style:const TextStyle(fontWeight:FontWeight.bold))),TextButton(onPressed:()=>setState(()=>picked.addAll(list.map((c)=>c.name+c.pos))),child:const Text('Выбрать все'))]),
    if(groups.isEmpty) const Padding(padding:EdgeInsets.all(24),child:Text('Каналы не найдены.',textAlign:TextAlign.center)),
    ...groups.entries.map((e)=>Card(child:ExpansionTile(initiallyExpanded:true,title:Text(e.key,style:const TextStyle(fontSize:13,fontWeight:FontWeight.bold)),subtitle:Text('Каналов: ${e.value.length}'),trailing:IconButton(icon:const Icon(Icons.share),onPressed:()=>share(e.value)),children:e.value.map((c){
-    final id=c.name+c.pos; return CheckboxListTile(value:picked.contains(id),onChanged:(v)=>setState(()=>v==true?picked.add(id):picked.remove(id)),title:Text(c.name,style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w600)),subtitle:Text('${c.quality} • ${c.access} • ${c.source} • ${c.date}'),secondary:IconButton(icon:Icon(stars.contains(id)?Icons.star:Icons.star_border,color:stars.contains(id)?Colors.amber:null),onPressed:()=>setState(()=>stars.contains(id)?stars.remove(id):stars.add(id))),controlAffinity:ListTileControlAffinity.leading);
+    final id=c.name+c.pos; return CheckboxListTile(value:picked.contains(id),onChanged:(v)=>setState(()=>v==true?picked.add(id):picked.remove(id)),title:Text(c.name,style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w600)),subtitle:Column(crossAxisAlignment:CrossAxisAlignment.start,mainAxisSize:MainAxisSize.min,children:[Text('${c.quality} • ${c.access} • ${c.source} • ${c.date}'),if(c.access=='BISS')Text('BISS ключ: ${c.bissKey.isEmpty?'ожидает добавления':c.bissKey}',style:TextStyle(fontWeight:FontWeight.bold,color:c.bissKey.isEmpty?Colors.orange:Colors.greenAccent))]),secondary:IconButton(icon:Icon(stars.contains(id)?Icons.star:Icons.star_border,color:stars.contains(id)?Colors.amber:null),onPressed:()=>setState(()=>stars.contains(id)?stars.remove(id):stars.add(id))),controlAffinity:ListTileControlAffinity.leading);
    }).toList()))),
    const SizedBox(height:10),
    FilledButton.icon(onPressed:picked.isEmpty?null:()=>share(satChannels.where((c)=>picked.contains(c.name+c.pos)).toList()),icon:const Icon(Icons.send),label:Text('Отправить клиенту (${picked.length})')),
