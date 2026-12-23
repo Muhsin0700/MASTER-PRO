@@ -18,8 +18,8 @@ class MasterSatApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF075B52)),
-        scaffoldBackgroundColor: const Color(0xFFF3F6F5),
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF2457D6)),
+        scaffoldBackgroundColor: const Color(0xFFF4F6FB),
       ),
       home: const HomePage(),
     );
@@ -162,7 +162,7 @@ class _HomePageState extends State<HomePage> {
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(22),
-              gradient: const LinearGradient(colors: [Color(0xFF064E48), Color(0xFF128477)]),
+              gradient: const LinearGradient(colors: [Color(0xFF142B55), Color(0xFF3478F6)]),
             ),
             child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('ПОМОЩНИК МОНТАЖНИКА', style: TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 1)),
@@ -207,7 +207,7 @@ class _HomePageState extends State<HomePage> {
                   child: SizedBox(
                     width: 190, height: 190,
                     child: Stack(alignment: Alignment.center, children: [
-                      Container(decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: const Color(0xFFB9CBC7), width: 2))),
+                      Container(decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: const Color(0xFFCBD5E8), width: 2))),
                       const Positioned(top: 7, child: Text('С', style: TextStyle(fontWeight: FontWeight.bold))),
                       const Positioned(bottom: 7, child: Text('Ю')),
                       const Positioned(left: 9, child: Text('З')),
@@ -215,11 +215,11 @@ class _HomePageState extends State<HomePage> {
                       if (heading != null)
                         Transform.rotate(
                           angle: -heading! * math.pi / 180,
-                          child: const Icon(Icons.navigation, size: 110, color: Color(0xFF087A69)),
+                          child: const Icon(Icons.navigation, size: 110, color: Color(0xFF2457D6)),
                         )
                       else
                         const Icon(Icons.explore_off, size: 70, color: Colors.grey),
-                      Container(width: 12, height: 12, decoration: const BoxDecoration(color: Color(0xFF064E48), shape: BoxShape.circle)),
+                      Container(width: 12, height: 12, decoration: const BoxDecoration(color: Color(0xFF142B55), shape: BoxShape.circle)),
                     ]),
                   ),
                 ),
@@ -273,7 +273,7 @@ class _HomePageState extends State<HomePage> {
   Widget _featureTile(IconData icon, String title, String subtitle, bool active, {VoidCallback? onTap}) => Card(
     child: ListTile(
       onTap: onTap,
-      leading: CircleAvatar(backgroundColor: const Color(0xFFE2F1ED), child: Icon(icon, color: const Color(0xFF087A69))),
+      leading: CircleAvatar(backgroundColor: const Color(0xFFE8EEFF), child: Icon(icon, color: const Color(0xFF087A69))),
       title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
       subtitle: Text(subtitle),
       trailing: Icon(active ? Icons.chevron_right : Icons.lock_clock, color: Colors.grey),
