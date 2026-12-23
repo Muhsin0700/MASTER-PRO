@@ -149,7 +149,7 @@ class _HomePageState extends State<HomePage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('MASTER SAT', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1)),
+        title: const Text('MASTER SAT', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1, color: Color(0xFFFFB547))),
         actions: [
           IconButton(onPressed: _getLocation, tooltip: 'Обновить GPS', icon: const Icon(Icons.my_location)),
           const SizedBox(width: 8),
@@ -250,7 +250,7 @@ class _HomePageState extends State<HomePage> {
     padding: const EdgeInsets.all(16),
     decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Icon(icon, color: const Color(0xFF087A69)),
+      Icon(icon, color: const Color(0xFFFFB547)),
       const SizedBox(height: 10),
       Text(title, style: const TextStyle(fontSize: 11, color: Colors.black54, fontWeight: FontWeight.bold)),
       const SizedBox(height: 4),
