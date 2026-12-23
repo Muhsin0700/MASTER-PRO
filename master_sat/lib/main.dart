@@ -18,8 +18,24 @@ class MasterSatApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF2457D6)),
-        scaffoldBackgroundColor: const Color(0xFFF4F6FB),
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF173B63)).copyWith(
+          primary: const Color(0xFF173B63),
+          secondary: const Color(0xFFE6A23C),
+          surface: const Color(0xFFF7F8FA),
+        ),
+        scaffoldBackgroundColor: const Color(0xFFEEF1F5),
+        appBarTheme: const AppBarTheme(
+          backgroundColor: Color(0xFF173B63),
+          foregroundColor: Colors.white,
+          elevation: 0,
+        ),
+        cardTheme: CardThemeData(
+          color: Colors.white,
+          elevation: 1,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.all(Radius.circular(18)),
+          ),
+        ),
       ),
       home: const HomePage(),
     );
@@ -262,7 +278,7 @@ class _HomePageState extends State<HomePage> {
 
   Widget _messageCard(String message, {required VoidCallback onPressed}) => Card(
     child: Padding(padding: const EdgeInsets.all(16), child: Column(children: [
-      const Icon(Icons.location_searching, size: 38, color: Color(0xFF087A69)),
+      const Icon(Icons.location_searching, size: 38, color: Color(0xFF173B63)),
       const SizedBox(height: 8),
       Text(message, textAlign: TextAlign.center),
       const SizedBox(height: 8),
