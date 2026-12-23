@@ -227,7 +227,7 @@ class _HomePageState extends State<HomePage> {
                 Center(child: Text(heading == null ? 'Компас недоступен на устройстве' : 'Телефон: ${heading!.toStringAsFixed(0)}° ${compassLabel(heading!)}', style: const TextStyle(fontWeight: FontWeight.w600))),
                 if (difference != null) ...[
                   const SizedBox(height: 8),
-                  Center(child: Text(difference.abs() < 3 ? 'Направление почти совпадает' : difference > 0 ? 'Поверни телефон вправо на ${difference.abs().toStringAsFixed(0)}°' : 'Поверни телефон влево на ${difference.abs().toStringAsFixed(0)}°', style: const TextStyle(color: Color(0xFF087A69), fontWeight: FontWeight.bold))),
+                  Center(child: Text(difference.abs() < 3 ? 'Направление почти совпадает' : difference > 0 ? 'Поверни телефон вправо на ${difference.abs().toStringAsFixed(0)}°' : 'Поверни телефон влево на ${difference.abs().toStringAsFixed(0)}°', style: const TextStyle(color: Color(0xFF173B63), fontWeight: FontWeight.bold))),
                 ],
               ]),
             ),
@@ -273,7 +273,7 @@ class _HomePageState extends State<HomePage> {
   Widget _featureTile(IconData icon, String title, String subtitle, bool active, {VoidCallback? onTap}) => Card(
     child: ListTile(
       onTap: onTap,
-      leading: CircleAvatar(backgroundColor: const Color(0xFFE8EEFF), child: Icon(icon, color: const Color(0xFF087A69))),
+      leading: CircleAvatar(backgroundColor: const Color(0xFFE8EEFF), child: Icon(icon, color: const Color(0xFF173B63))),
       title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
       subtitle: Text(subtitle),
       trailing: Icon(active ? Icons.chevron_right : Icons.lock_clock, color: Colors.grey),
