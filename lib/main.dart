@@ -114,6 +114,20 @@ class _CalculatorHomeState extends State<CalculatorHome> {
 
   String get unit => selected == 1 ? 'л' : (selected == 3 ? 'шт.' : 'кг');
 
+
+  double _laminateWasteRate(int layout) => const [0.05, 0.07, 0.07, 0.08, 0.10, 0.12][layout.clamp(0, 5)];
+
+  String _laminateLayoutName(int layout) {
+    switch (layout) {
+      case 0: return tr('Прямая', 'Рост', 'Straight');
+      case 1: return tr('Смещение 1/2', 'Ҷойивазкунии 1/2', 'Half-board stagger');
+      case 2: return tr('Смещение 1/3', 'Ҷойивазкунии 1/3', '1/3 stagger');
+      case 3: return tr('Разбежка', 'Ҷойивазкунии гуногун', 'Random stagger');
+      case 4: return tr('Диагональ 45°', 'Диагоналӣ 45°', '45° diagonal');
+      default: return tr('Ёлочка*', 'Арча*', 'Herringbone*');
+    }
+  }
+
   void calculate() {
     final l = double.tryParse(lengthController.text.replaceAll(',', '.'));
     final w = double.tryParse(widthController.text.replaceAll(',', '.'));
@@ -127,7 +141,7 @@ class _CalculatorHomeState extends State<CalculatorHome> {
       }
       final area = l * w;
       final boardArea = plankL * plankW;
-      final wasteRate = laminateLayout == 0 ? 0.05 : (laminateLayout == 1 ? 0.07 : 0.10);
+      final wasteRate = _laminateWasteRate(laminateLayout);
       final boards = (area * (1 + wasteRate) / boardArea).ceil();
       setState(() { calculatedArea = area; result = boards.toDouble(); laminateWaste = boards * boardArea - area; });
       return;
@@ -433,7 +447,11 @@ class _CalculatorHomeState extends State<CalculatorHome> {
                 const SizedBox(height: 8),
                 Row(children: [Expanded(child: _field(plankLengthController, tr('Длина доски', 'Дарозии тахта', 'Plank length'))), const SizedBox(width: 10), Expanded(child: _field(plankWidthController, tr('Ширина доски', 'Бари тахта', 'Plank width')))]),
                 const SizedBox(height: 10),
-                DropdownButtonFormField<int>(value: laminateLayout, decoration: InputDecoration(labelText: tr('Способ укладки', 'Тарзи гузоштан', 'Laying pattern')), items: [DropdownMenuItem(value: 0, child: Text(tr('Прямая — меньше отходов', 'Рост — партови камтар', 'Straight — less waste'))), DropdownMenuItem(value: 1, child: Text(tr('Со смещением 1/3', 'Бо ҷойивазкунии 1/3', '1/3 stagger'))), DropdownMenuItem(value: 2, child: Text(tr('Диагональная', 'Диагоналӣ', 'Diagonal')))], onChanged: (v) => setState(() { laminateLayout = v ?? 0; result = null; laminateWaste = null; })),
+                DropdownButtonFormField<int>(value: laminateLayout, decoration: InputDecoration(labelText: tr('Способ укладки', 'Тарзи гузоштан', 'Laying pattern')), items: [DropdownMenuItem(value: 0, child: Text(tr('Прямая', 'Рост', 'Straight'))), DropdownMenuItem(value: 1, child: Text(tr('Смещение 1/2', 'Ҷойивазкунии 1/2', 'Half-board stagger'))), DropdownMenuItem(value: 2, child: Text(tr('Смещение 1/3', 'Ҷойивазкунии 1/3', '1/3 stagger'))), DropdownMenuItem(value: 3, child: Text(tr('Разбежка (хаотичная)', 'Ҷойивазкунии гуногун', 'Random stagger'))), DropdownMenuItem(value: 4, child: Text(tr('Диагональ 45°', 'Диагоналӣ 45°', '45° diagonal'))), DropdownMenuItem(value: 5, child: Text(tr('Ёлочка*', 'Арча*', 'Herringbone*')))], onChanged: (v) => setState(() { laminateLayout = v ?? 0; result = null; laminateWaste = null; })),
+                const SizedBox(height: 12),
+                LaminateDiagram(layout: laminateLayout, title: tr('Чертёж выбранной укладки', 'Нақшаи тарзи интихобшуда', 'Selected laying diagram')),
+                const SizedBox(height: 6),
+                Text(tr('* Ёлочка подходит только для специального ламината с соответствующей системой замков.', '* Арча танҳо барои ламинати махсус мувофиқ аст.', '* Herringbone requires laminate designed for this pattern.'), style: const TextStyle(color: Colors.black54, fontSize: 11)),
                 const SizedBox(height: 8),
                 Text(tr('Отход рассчитан ориентировочно по запасу 5%, 7% или 10%. Точный раскрой зависит от размеров комнаты и расположения дверей.', 'Партов тахминан бо захираи 5%, 7% ё 10% ҳисоб мешавад.', 'Waste is estimated using 5%, 7% or 10% allowance. Exact cuts depend on room shape and door positions.'), style: const TextStyle(color: Colors.black54, fontSize: 12)),
               ] else if (selected == 2)
@@ -513,8 +531,8 @@ class _CalculatorHomeState extends State<CalculatorHome> {
                         Text('${tr('Остаток по площади:', 'Боқимонда аз рӯи масоҳат:', 'Area surplus:')} ${laminateWaste!.toStringAsFixed(2)} м²'),
                         const SizedBox(height: 8),
                         Text('${tr('Сравнение раскладок:', 'Муқоисаи тарзҳои гузоштан:', 'Laying comparison:')}', style: const TextStyle(fontWeight: FontWeight.bold)),
-                        for (final option in [0, 1, 2])
-                          Text('${option == 0 ? tr('Прямая', 'Рост', 'Straight') : (option == 1 ? tr('Смещение 1/3', 'Ҷойивазкунии 1/3', '1/3 stagger') : tr('Диагональная', 'Диагоналӣ', 'Diagonal'))}: ${((calculatedArea! * (1 + (option == 0 ? 0.05 : (option == 1 ? 0.07 : 0.10))) / (double.parse(plankLengthController.text.replaceAll(',', '.')) * double.parse(plankWidthController.text.replaceAll(',', '.')))).ceil())} ${tr('досок', 'тахта', 'planks')}'),
+                        for (final option in [0, 1, 2, 3, 4, 5])
+                          Text('${_laminateLayoutName(option)}: ${((calculatedArea! * (1 + _laminateWasteRate(option)) / (double.parse(plankLengthController.text.replaceAll(',', '.')) * double.parse(plankWidthController.text.replaceAll(',', '.')))).ceil())} ${tr('досок', 'тахта', 'planks')}'),
                         Text(tr('Это оценка запаса. Нулевые отходы гарантировать нельзя: раскрой зависит от геометрии комнаты, направления укладки и повторного использования обрезков.', 'Ин захираи тахминӣ аст. Партови сифр кафолат дода намешавад.', 'This is an allowance estimate. Zero waste cannot be guaranteed; cuts depend on room geometry and reuse of offcuts.'), style: const TextStyle(fontSize: 12, color: Colors.black54)),
                       ],
                       const SizedBox(height: 4),
@@ -562,6 +580,118 @@ class _CalculatorHomeState extends State<CalculatorHome> {
           calculatedArea = null;
         }),
       );
+}
+
+
+class LaminateDiagram extends StatelessWidget {
+  const LaminateDiagram({super.key, required this.layout, required this.title});
+  final int layout;
+  final String title;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: const Color(0xFFDCE6E1)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 8),
+            SizedBox(
+              height: 178,
+              width: double.infinity,
+              child: CustomPaint(painter: _LaminatePainter(layout)),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              layout == 0 ? '→  Направление досок' :
+              layout == 4 ? '↗  Направление укладки под 45°' :
+              layout == 5 ? '⌁  V-образный рисунок' :
+              '→  Смещение стыков между соседними рядами',
+              style: const TextStyle(fontSize: 11, color: Colors.black54),
+            ),
+          ],
+        ),
+      );
+}
+
+class _LaminatePainter extends CustomPainter {
+  _LaminatePainter(this.layout);
+  final int layout;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final room = Rect.fromLTWH(8, 8, size.width - 16, size.height - 16);
+    final border = Paint()..color = const Color(0xFF52665D)..style = PaintingStyle.stroke..strokeWidth = 2;
+    final fill = Paint()..color = const Color(0xFFF5E7C9);
+    canvas.drawRect(room, fill);
+    canvas.save();
+    canvas.clipRect(room);
+    final line = Paint()..color = const Color(0xFFB18A55)..style = PaintingStyle.stroke..strokeWidth = 1;
+    final plank = Paint()..color = const Color(0xFFE8D2A8)..style = PaintingStyle.fill;
+    final w = room.width;
+    final h = room.height;
+    if (layout == 4) {
+      canvas.translate(room.center.dx, room.center.dy);
+      canvas.rotate(-0.785398);
+      canvas.translate(-room.center.dx, -room.center.dy);
+      for (double y = -h; y < h * 2; y += 19) {
+        for (double x = -w; x < w * 2; x += 58) {
+          final r = Rect.fromLTWH(x, y, 58, 19);
+          canvas.drawRect(r, plank);
+          canvas.drawRect(r, line);
+        }
+      }
+    } else if (layout == 5) {
+      final cell = 18.0;
+      for (double y = room.top; y < room.bottom; y += cell * 2) {
+        for (double x = room.left; x < room.right; x += cell * 2) {
+          final p = Path()
+            ..moveTo(x, y)
+            ..lineTo(x + cell * 2, y)
+            ..lineTo(x + cell * 2, y + cell)
+            ..lineTo(x + cell, y + cell)
+            ..lineTo(x + cell, y + cell * 2)
+            ..lineTo(x, y + cell * 2)
+            ..close();
+          canvas.drawPath(p, plank);
+          canvas.drawPath(p, line);
+          canvas.drawLine(Offset(x + cell, y), Offset(x + cell, y + cell), line);
+          canvas.drawLine(Offset(x, y + cell), Offset(x + cell, y + cell), line);
+        }
+      }
+    } else {
+      const rowH = 19.0;
+      const boardW = 58.0;
+      for (int row = 0; row < (h / rowH).ceil() + 1; row++) {
+        double offset;
+        if (layout == 1) {
+          offset = row.isEven ? 0 : boardW / 2;
+        } else if (layout == 2) {
+          offset = (row % 3) * boardW / 3;
+        } else if (layout == 3) {
+          offset = [0.0, boardW * .35, boardW * .72, boardW * .18][row % 4];
+        } else {
+          offset = 0;
+        }
+        for (double x = room.left - boardW + offset; x < room.right; x += boardW) {
+          final r = Rect.fromLTWH(x, room.top + row * rowH, boardW, rowH);
+          canvas.drawRect(r, plank);
+          canvas.drawRect(r, line);
+        }
+      }
+    }
+    canvas.restore();
+    canvas.drawRect(room, border);
+  }
+
+  @override
+  bool shouldRepaint(covariant _LaminatePainter oldDelegate) => oldDelegate.layout != layout;
 }
 
 class ProjectsPage extends StatefulWidget {
