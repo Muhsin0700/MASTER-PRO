@@ -2,14 +2,39 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_compass/flutter_compass.dart';
 import 'package:geolocator/geolocator.dart';
 import 'channel_catalog.dart';
 
-void main() => runApp(const MasterSatApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final prefs = await SharedPreferences.getInstance();
+  runApp(MasterSatApp(initialLanguage: prefs.getString('app_language')));
+}
 
-class MasterSatApp extends StatelessWidget {
-  const MasterSatApp({super.key});
+class MasterSatApp extends StatefulWidget {
+  const MasterSatApp({super.key, this.initialLanguage});
+  final String? initialLanguage;
+
+  @override
+  State<MasterSatApp> createState() => _MasterSatAppState();
+}
+
+class _MasterSatAppState extends State<MasterSatApp> {
+  String? language;
+
+  @override
+  void initState() {
+    super.initState();
+    language = widget.initialLanguage;
+  }
+
+  Future<void> _saveFirstLanguage(String value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('app_language', value);
+    if (mounted) setState(() => language = value);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +62,9 @@ class MasterSatApp extends StatelessWidget {
           ),
         ),
       ),
-      home: const HomePage(),
+      home: language == null
+          ? FirstLaunchLanguagePage(onSelected: _saveFirstLanguage)
+          : const HomePage(),
     );
   }
 }
@@ -396,5 +423,42 @@ class _AppSettingsPageState extends State<AppSettingsPage> {
       const Card(child: ListTile(leading: Icon(Icons.info_outline), title: Text('MASTER SAT'), subtitle: Text('Помощник настройки спутниковой антенны. Версия 0.1.0'))),
       const Padding(padding: EdgeInsets.all(12), child: Text('Выбор языка будет полностью применён ко всем экранам после подключения переводов. Сейчас список языков подготовлен, но интерфейс остаётся на русском.', style: TextStyle(fontSize: 12, color: Colors.black54))),
     ]),
+  );
+}
+
+
+class FirstLaunchLanguagePage extends StatelessWidget {
+  const FirstLaunchLanguagePage({super.key, required this.onSelected});
+  final ValueChanged<String> onSelected;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: const Color(0xFFEEF1F5),
+    body: SafeArea(child: Center(child: Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        const Icon(Icons.satellite_alt, size: 64, color: Color(0xFF173B63)),
+        const SizedBox(height: 18),
+        const Text('MASTER SAT', style: TextStyle(fontSize: 27, fontWeight: FontWeight.w900, color: Color(0xFF173B63))),
+        const SizedBox(height: 10),
+        const Text('Выберите язык / Забонро интихоб кунед / Choose your language', textAlign: TextAlign.center, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+        const SizedBox(height: 22),
+        _languageButton(context, 'Русский', 'Русский'),
+        const SizedBox(height: 10),
+        _languageButton(context, 'Тоҷикӣ', 'Тоҷикӣ'),
+        const SizedBox(height: 10),
+        _languageButton(context, 'English', 'English'),
+        const SizedBox(height: 14),
+        const Text('Этот выбор появится только при первом запуске. Изменить язык позже можно будет в настройках.', textAlign: TextAlign.center, style: TextStyle(color: Colors.black54, fontSize: 12)),
+      ]),
+    ))),
+  );
+
+  Widget _languageButton(BuildContext context, String label, String value) => SizedBox(
+    width: double.infinity,
+    child: FilledButton(onPressed: () => onSelected(value), child: Padding(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: Text(label, style: const TextStyle(fontSize: 17)),
+    )),
   );
 }
