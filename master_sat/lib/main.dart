@@ -168,6 +168,7 @@ class _HomePageState extends State<HomePage> {
         title: const Text('MASTER SAT', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1, color: Color(0xFFFFB547))),
         actions: [
           IconButton(onPressed: _getLocation, tooltip: 'Обновить GPS', icon: const Icon(Icons.my_location)),
+          IconButton(tooltip: 'Настройки приложения', icon: const Icon(Icons.settings), onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AppSettingsPage()))),
           const SizedBox(width: 8),
         ],
       ),
@@ -251,6 +252,7 @@ class _HomePageState extends State<HomePage> {
           const SizedBox(height: 18),
           const Text('Дополнительные инструменты', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
           const SizedBox(height: 8),
+          _featureTile(Icons.menu_book, 'Инструкция по установке антенны', 'Пошаговая настройка азимута, наклона и конвертера', true, onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => AlignmentGuidePage(satellite: selectedSatellite, position: position)))),
           _featureTile(Icons.view_in_ar, 'Камера и наведение на небе', 'AR-наведение добавим отдельным этапом после проверки компаса', false),
           _featureTile(Icons.list_alt, 'Частоты и список каналов', 'Поиск, группировка по частотам и отправка клиенту', true, onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ChannelCatalogPage()))),
           _featureTile(Icons.tune, 'Настройка конвертера LNB', 'Угол поворота уже рассчитывается выше', false),
@@ -294,5 +296,105 @@ class _HomePageState extends State<HomePage> {
       subtitle: Text(subtitle),
       trailing: Icon(active ? Icons.chevron_right : Icons.lock_clock, color: Colors.grey),
     ),
+  );
+}
+
+
+class AlignmentGuidePage extends StatefulWidget {
+  const AlignmentGuidePage({super.key, required this.satellite, required this.position});
+  final Satellite satellite;
+  final Position? position;
+
+  @override
+  State<AlignmentGuidePage> createState() => _AlignmentGuidePageState();
+}
+
+class _AlignmentGuidePageState extends State<AlignmentGuidePage> {
+  final clampDiameter = TextEditingController(text: '40');
+  @override
+  void dispose() { clampDiameter.dispose(); super.dispose(); }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = widget.position;
+    final pointing = p == null ? null : calculatePointing(p.latitude, p.longitude, widget.satellite.longitude);
+    final skew = p == null ? null : calculateLnbSkew(p.latitude, p.longitude, widget.satellite.longitude);
+    final diameter = double.tryParse(clampDiameter.text.replaceAll(',', '.'));
+    final arcMm = diameter == null || diameter <= 0 || skew == null ? null : math.pi * diameter * skew.abs() / 360;
+    return Scaffold(
+      appBar: AppBar(title: const Text('Инструкция по установке')),
+      body: ListView(padding: const EdgeInsets.all(16), children: [
+        Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(widget.satellite.name + ' • ' + widget.satellite.position, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 8),
+          if (pointing == null) const Text('Сначала включи GPS на главном экране, чтобы рассчитать углы для твоего места установки.')
+          else ...[
+            _guideValue('Азимут', '${pointing.azimuth.toStringAsFixed(1)}°', 'Направление от истинного севера по часовой стрелке. Компас телефона может иметь погрешность.'),
+            _guideValue('Угол места', '${pointing.elevation.toStringAsFixed(1)}°', 'Наклон антенны вверх относительно горизонта. Проверь шкалу кронштейна: она может показывать смещение, а не точный угол луча.'),
+            _guideValue('Поворот LNB', '${skew!.toStringAsFixed(1)}°', 'Начальный расчёт поляризации. Видимое направление поворота зависит от того, с какой стороны смотришь на конвертер.'),
+          ],
+        ]))),
+        const Text('Порядок установки', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+        const SizedBox(height: 8),
+        _guideStep('1', 'Закрепи кронштейн', 'Установи его на прочную поверхность и выставь строго вертикально по уровню. Если мачта наклонена, расчётные углы будут неточными.'),
+        _guideStep('2', 'Выставь угол наклона', 'По шкале кронштейна выставь рассчитанный угол как начальную точку. Учитывай инструкцию производителя антенны.'),
+        _guideStep('3', 'Поверни антенну по азимуту', 'Ориентируйся по компасу вдали от металла, магнитов и автомобиля. Медленно поворачивай антенну вокруг мачты.'),
+        _guideStep('4', 'Настрой конвертер LNB', 'Поверни конвертер на рассчитанный угол. Сначала ориентируйся на градусы, а затем точно подстрой по качеству сигнала.'),
+        _guideStep('5', 'Найди максимум сигнала', 'На ресивере открой шкалу КАЧЕСТВА, а не только УРОВНЯ. Очень маленькими движениями по горизонтали, вертикали и повороту LNB добейся максимального качества, затем затяни крепления.'),
+        const SizedBox(height: 12),
+        Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Text('Перевод поворота LNB в миллиметры', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+          const SizedBox(height: 6),
+          const Text('Это длина дуги по окружности зажима, а не универсальное расстояние на любом конвертере. Измерь диаметр в месте поворота.'),
+          const SizedBox(height: 10),
+          TextField(controller: clampDiameter, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'Диаметр зажима, мм', border: OutlineInputBorder()), onChanged: (_) => setState(() {})),
+          const SizedBox(height: 8),
+          Text(arcMm == null ? 'Сначала включи GPS и проверь диаметр зажима.' : 'Расчётная дуга: ${arcMm.toStringAsFixed(1)} мм на ${skew!.abs().toStringAsFixed(1)}°', style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF173B63))),
+        ]))),
+        const SizedBox(height: 12),
+        const Text('Важно: расчёт даёт стартовое положение, а не гарантирует приём. Реальная настройка зависит от точности координат, вертикальности мачты, формы антенны, препятствий и точной орбитальной позиции. Финальный результат всегда проверяй по качеству сигнала на ресивере или спутниковом измерителе.', style: TextStyle(fontSize: 12, color: Colors.black54)),
+      ]),
+    );
+  }
+
+  Widget _guideValue(String label, String value, String help) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 7),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Text(label, style: const TextStyle(fontWeight: FontWeight.w600)), Text(value, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF173B63)))]),
+      Text(help, style: const TextStyle(fontSize: 12, color: Colors.black54)),
+    ]),
+  );
+
+  Widget _guideStep(String number, String title, String body) => Card(
+    child: ListTile(
+      leading: CircleAvatar(backgroundColor: const Color(0xFFE8EEFF), child: Text(number, style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF173B63)))),
+      title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
+      subtitle: Padding(padding: const EdgeInsets.only(top: 4), child: Text(body)),
+    ),
+  );
+}
+
+class AppSettingsPage extends StatefulWidget {
+  const AppSettingsPage({super.key});
+  @override
+  State<AppSettingsPage> createState() => _AppSettingsPageState();
+}
+
+class _AppSettingsPageState extends State<AppSettingsPage> {
+  String language = 'Русский';
+  bool showDegrees = true;
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('Настройки приложения')),
+    body: ListView(padding: const EdgeInsets.all(16), children: [
+      Card(child: Column(children: [
+        ListTile(leading: const Icon(Icons.language), title: const Text('Язык приложения'), subtitle: const Text('Выбор языка интерфейса'), trailing: DropdownButton<String>(value: language, items: const ['Русский', 'Тоҷикӣ', 'English'].map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(), onChanged: (v) => setState(() => language = v ?? language))),
+        const Divider(height: 1),
+        SwitchListTile(secondary: const Icon(Icons.straighten), title: const Text('Показывать углы в градусах'), value: showDegrees, onChanged: (v) => setState(() => showDegrees = v)),
+      ])),
+      const Card(child: ListTile(leading: Icon(Icons.explore), title: Text('Калибровка компаса'), subtitle: Text('Вдали от металла медленно опиши телефоном несколько восьмёрок. Сними магнитный чехол и повтори, если направление скачет.'))),
+      const Card(child: ListTile(leading: Icon(Icons.info_outline), title: Text('MASTER SAT'), subtitle: Text('Помощник настройки спутниковой антенны. Версия 0.1.0'))),
+      const Padding(padding: EdgeInsets.all(12), child: Text('Выбор языка будет полностью применён ко всем экранам после подключения переводов. Сейчас список языков подготовлен, но интерфейс остаётся на русском.', style: TextStyle(fontSize: 12, color: Colors.black54))),
+    ]),
   );
 }
